@@ -99,6 +99,20 @@ The GitHub Actions workflow runs Maven verification and Docker-based end-to-end 
 
 [View GitHub Actions runs](https://github.com/sajuu730/kafka-connect-toolkit/actions) · [Demo and screenshot capture guide](docs/demo-capture.md)
 
+## Failure recovery verification checklist
+
+Use an isolated Compose environment and record source IDs, committed offsets, sink row counts and DLQ records before and after each experiment.
+
+| Scenario | Expected invariant to verify |
+|---|---|
+| HTTP 429 or 503 | Retries remain bounded and honor supported Retry-After values. |
+| Source worker restart | Resume from the committed stable ID; do not skip newer IDs. |
+| Sink database unavailable | No successful transaction is reported while writes fail. |
+| Ambiguous commit response | Task fails rather than blindly retrying the transaction. |
+| Malformed sink record | Worker DLQ reporter receives the record when configured. |
+
+Replay can occur after an interruption; verify upsert keys and resulting row contents rather than assuming exactly-once delivery. These checks supplement CI and are not recorded test results.
+
 ## Documentation
 
 - [Architecture](docs/architecture.md)
