@@ -113,6 +113,10 @@ Use an isolated Compose environment and record source IDs, committed offsets, si
 
 Replay can occur after an interruption; verify upsert keys and resulting row contents rather than assuming exactly-once delivery. These checks supplement CI and are not recorded test results.
 
+## Replay and checkpoint semantics
+
+Source offsets represent progress recorded by the Connect worker, not a guarantee that every downstream database transaction has completed. After an interruption, compare the committed source ID with destination keys and inspect any DLQ records. Stable unique IDs and appropriate sink upsert keys are prerequisites for safe replay; do not reset offsets without assessing the impact on existing records.
+
 ## Documentation
 
 - [Architecture](docs/architecture.md)
