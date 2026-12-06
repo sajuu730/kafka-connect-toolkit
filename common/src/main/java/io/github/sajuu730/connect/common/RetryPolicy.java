@@ -12,7 +12,7 @@ public record RetryPolicy(int maxAttempts, Duration initialDelay, Duration maxDe
         Objects.requireNonNull(maxDelay, "maxDelay");
         if (initialDelay.isNegative() || maxDelay.isNegative() || maxDelay.compareTo(initialDelay) < 0)
             throw new IllegalArgumentException("delays must be non-negative and maxDelay >= initialDelay");
-        if (jitter < 0.0 || jitter > 1.0) throw new IllegalArgumentException("jitter must be between 0 and 1");
+        if (!Double.isFinite(jitter) || jitter < 0.0 || jitter > 1.0) throw new IllegalArgumentException("jitter must be between 0 and 1");
     }
 
     public Duration delayBeforeAttempt(int failedAttempt) {
@@ -24,7 +24,10 @@ public record RetryPolicy(int maxAttempts, Duration initialDelay, Duration maxDe
         catch (ArithmeticException ex) { exponential = Long.MAX_VALUE; }
         long bounded = Math.min(exponential, cap);
         if (bounded == 0 || jitter == 0) return Duration.ofMillis(bounded);
-        double factor = ThreadLocalRandom.current().nextDouble(1.0 - jitter, 1.0 + jitter);
+        double lower = 1.0 - jitter;
+        double upper = 1.0 + jitter;
+        if (lower == upper) return Duration.ofMillis(bounded);
+        double factor = ThreadLocalRandom.current().nextDouble(lower, upper);
         return Duration.ofMillis(Math.max(0, Math.min(cap, (long) (bounded * factor))));
     }
 }
