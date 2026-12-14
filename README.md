@@ -135,3 +135,5 @@ MIT. See LICENSE.
 ## Replay verification
 
 In a local test environment, restart the source connector after a successful poll and compare resumed records with the saved offset. For the JDBC sink, replay a record with the same key and verify the resulting database row rather than assuming exactly-once delivery.
+
+**Verification checklist:** Check connector configuration validation, failed task status and transient REST errors; verify that recovery does not reset offsets unintentionally.
